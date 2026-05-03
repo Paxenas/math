@@ -1,379 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
 
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: var(--font-sans); }
-  .container { padding: 1rem 0; }
-  .section-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
-  .tab { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); transition: all 0.15s; }
-  .tab.active { background: #185FA5; color: #E6F1FB; border-color: #185FA5; }
-  .tab:hover:not(.active) { background: var(--color-background-tertiary); }
-  .section-panel { display: none; }
-  .section-panel.active { display: block; }
-  .topic-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s; }
-  .topic-card:hover { border-color: var(--color-border-secondary); }
-  .topic-card.expanded { border-color: var(--color-border-primary); }
-  .topic-header { display: flex; align-items: center; gap: 12px; }
-  .rank-badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
-  .rank-1 { background: #FAEEDA; color: #633806; }
-  .rank-2 { background: #D3D1C7; color: #2C2C2A; }
-  .rank-3 { background: #F5C4B3; color: #4A1B0C; }
-  .rank-other { background: var(--color-background-secondary); color: var(--color-text-secondary); }
-  .topic-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
-  .priority-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 10px; flex-shrink: 0; }
-  .high { background: #FAECE7; color: #993C1D; }
-  .medium { background: #FAEEDA; color: #854F0B; }
-  .low { background: #EAF3DE; color: #3B6D11; }
-  .weight-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-  .weight-label { font-size: 12px; color: var(--color-text-secondary); min-width: 36px; text-align: right; }
-  .weight-bar-bg { flex: 1; height: 5px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
-  .weight-bar { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
-  .bar-blue { background: #378ADD; }
-  .bar-teal { background: #1D9E75; }
-  .bar-amber { background: #BA7517; }
-  .subtopics { margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--color-border-tertiary); display: none; }
-  .subtopics.open { display: block; }
-  .subtopic-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
-  .subtopic-row:last-child { border-bottom: none; }
-  .sub-rank { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); min-width: 20px; padding-top: 2px; }
-  .sub-info { flex: 1; }
-  .sub-name { font-size: 13px; color: var(--color-text-primary); }
-  .sub-note { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
-  .sub-pri { font-size: 11px; padding: 2px 8px; border-radius: 8px; flex-shrink: 0; margin-top: 2px; }
-  .chevron { font-size: 12px; color: var(--color-text-secondary); transition: transform 0.2s; flex-shrink: 0; }
-  .chevron.open { transform: rotate(180deg); }
-  .be-pill { background: var(--color-background-info); color: var(--color-text-info); font-size: 11px; padding: 2px 8px; border-radius: 8px; flex-shrink: 0; }
-  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
-  .stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
-  .stat-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
-  .stat-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
-  .stat-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
-  .section-intro { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; padding: 10px 14px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); border-left: 3px solid #378ADD; }
-</style>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hessen Mathematik — Exam Priority Dashboard</title>
+    <style>
+        :root {
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --bg-base: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-card-hover: #1f2235;
+            --bg-elevated: #242838;
+            --border: #2e3248;
+            --border-light: #383c55;
+            --text-primary: #e8eaf6;
+            --text-secondary: #8b90b8;
+            --text-muted: #5c6080;
+            --accent-blue: #4d8ef0;
+            --accent-blue-dim: #1e3a6e;
+            --accent-teal: #2ec4a0;
+            --accent-teal-dim: #0e3d32;
+            --accent-amber: #f0a034;
+            --accent-amber-dim: #3d2a0a;
+            --high-bg: #3d1a1a;
+            --high-text: #ff8080;
+            --medium-bg: #3d2e10;
+            --medium-text: #f0b040;
+            --low-bg: #162d1a;
+            --low-text: #5ec97a;
+            --info-bg: #1a2a4a;
+            --info-text: #6aabf0;
+            --rank1-bg: #3d2e10;
+            --rank1-text: #f0b040;
+            --rank2-bg: #252535;
+            --rank2-text: #a0a4c8;
+            --rank3-bg: #3a1e18;
+            --rank3-text: #e88060;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+            --shadow-glow-blue: 0 0 0 1px rgba(77, 142, 240, 0.15);
+        }
 
-<div class="container">
-  <h2 style="sr-only">Hessen Mathematik Exam Topic Priority Dashboard</h2>
-  
-  <div class="summary-grid">
-    <div class="stat-card">
-      <div class="stat-label">Total Marks (BE)</div>
-      <div class="stat-value">100</div>
-      <div class="stat-sub">across all 3 parts</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Teil I (No Calc)</div>
-      <div class="stat-value">20</div>
-      <div class="stat-sub">BE · 3 questions</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Teil II (Calc)</div>
-      <div class="stat-value">50</div>
-      <div class="stat-sub">BE · Analysis</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Teil III (Integral)</div>
-      <div class="stat-value">30</div>
-      <div class="stat-sub">BE · Focus topic</div>
-    </div>
-  </div>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-  <div class="section-tabs">
-    <div class="tab active" onclick="showPanel('overview', this)">Overall ranking</div>
-    <div class="tab" onclick="showPanel('teil1', this)">Teil I — no calculator</div>
-    <div class="tab" onclick="showPanel('teil2', this)">Teil II — calculator</div>
-    <div class="tab" onclick="showPanel('teil3', this)">Teil III — integrals</div>
-  </div>
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
 
-  <!-- OVERVIEW -->
-  <div class="section-panel active" id="panel-overview">
-    <div class="section-intro">Ranked by total BE marks available, frequency of subtopics tested, and conceptual depth. Click any card to see subtopic breakdown.</div>
-    
-    <div id="overview-cards"></div>
-  </div>
+        /* ── HEADER ── */
+        .page-header {
+            background: linear-gradient(135deg, #141828 0%, #1a1d2e 50%, #141828 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 2rem 1.5rem 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
 
-  <!-- TEIL I -->
-  <div class="section-panel" id="panel-teil1">
-    <div class="section-intro">No calculator allowed. Tests algebraic manipulation, tangent proofs, and function identification. Worth 20 BE total.</div>
-    <div id="teil1-cards"></div>
-  </div>
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 200px;
+            background: radial-gradient(ellipse, rgba(77, 142, 240, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
 
-  <!-- TEIL II -->
-  <div class="section-panel" id="panel-teil2">
-    <div class="section-intro">Calculator permitted (WTR). Heaviest section at 50 BE. Two variants (A & B) — both test the same macro-topics but with different applied contexts.</div>
-    <div id="teil2-cards"></div>
-  </div>
+        .page-header-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
 
-  <!-- TEIL III -->
-  <div class="section-panel" id="panel-teil3">
-    <div class="section-intro">Schwerpunktbezogenes Themenfeld. Fixed topic: Integralrechnung. Worth 30 BE — always applied in a real-world modelling context.</div>
-    <div id="teil3-cards"></div>
-  </div>
-</div>
+        .header-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            background: var(--accent-blue-dim);
+            border: 1px solid rgba(77, 142, 240, 0.25);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
 
-<script>
-const data = {
-  overview: [
-    {
-      rank: 1, title: "Differential calculus — curve analysis", weight: 35, color: "bar-blue",
-      priority: "high", be: "~35 BE",
-      justification: "Largest single topic block. Tested across ALL three parts. Derivatives, extrema, inflection points, tangents appear in every section.",
-      subtopics: [
-        { rank: 1, name: "Extrema (max/min) — necessary & sufficient conditions", note: "f'(x)=0 + f''(x) sign test. Tested in Teil I (tangent) and Teil II (both variants). Most marks.", pri: "high" },
-        { rank: 2, name: "Inflection points & Wendesteilen", note: "f''(x)=0 + f'''(x)≠0. Central to Teil II Variant B (bird-flu model). 7 BE alone.", pri: "high" },
-        { rank: 3, name: "Tangent equations", note: "Proof by slope + point check. Appears in Teil I Q1.2.1 (5 BE) and Teil II B Q2.2.4.", pri: "high" },
-        { rank: 4, name: "Derivative rules (power, factor, sum)", note: "Prerequisite for all other subtopics. Tested implicitly throughout.", pri: "high" },
-        { rank: 5, name: "Graphical differentiation / sketch of f'", note: "Matching f and f' graphs. Tested in Teil II Variant B Q2.2.1.", pri: "medium" },
-        { rank: 6, name: "Saddle points (Sattelpunkte)", note: "Listed in syllabus; f''(x)=0 with no sign change. Lower frequency but possible.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 2, title: "Rational functions — properties & zeros", weight: 25, color: "bar-teal",
-      priority: "high", be: "~25 BE",
-      justification: "Ganzrationale Funktionen underpin Teil I Q1.3 (7 BE) and the entire Teil II analysis. Nullstellen methods are explicitly tested every year.",
-      subtopics: [
-        { rank: 1, name: "Nullstellenberechnung — factoring, substitution, p-q formula", note: "Ausklammern + Satz vom Nullprodukt. Tested Teil I Q1.3, Teil II A Q2.1.1 (6 BE), Teil II B Q2.1.3 (6 BE).", pri: "high" },
-        { rank: 2, name: "Degree, leading coefficient, global behaviour", note: "Even/odd degree, sign of leading coeff → end behaviour. Used for graph identification (7 BE in Teil I).", pri: "high" },
-        { rank: 3, name: "Symmetry (axis / point symmetry)", note: "Even exponents only → y-axis symmetry; odd only → origin symmetry. Tested Teil I Q1.3 and Teil II A Q2.1.2.", pri: "high" },
-        { rank: 4, name: "Multiplicity of zeros (Vielfachheit)", note: "Double/triple zeros determine touching vs crossing. Critical for Teil I matching task.", pri: "medium" },
-        { rank: 5, name: "Linearfaktordarstellung", note: "Factored form. Required in Teil II A Q2.1.4 (4 BE) — explicit operator 'angeben'.", pri: "medium" },
-        { rank: 6, name: "Intersection of two functions", note: "Set equal and solve. Lower frequency but listed in syllabus.", pri: "low" },
-      ]
-    },
-    {
-      rank: 3, title: "Integral calculus (Schwerpunkt)", weight: 30, color: "bar-blue",
-      priority: "high", be: "30 BE",
-      justification: "Entire Teil III dedicated to integrals (30 BE). Always applied to a geometric/real-world model. Cannot be skipped.",
-      subtopics: [
-        { rank: 1, name: "Area between graph and x-axis (definite integral)", note: "Core computation. Teil III Q3.2 (9 BE) — both left and right sub-areas.", pri: "high" },
-        { rank: 2, name: "Area between two graphs", note: "Subtract integrals over shared interval. Q3.4 (9 BE) — door cutout within roof graph.", pri: "high" },
-        { rank: 3, name: "Antiderivative (Stammfunktion) — power rule", note: "Needed to evaluate definite integrals analytically. Q3.2 requires hand computation.", pri: "high" },
-        { rank: 4, name: "Approximation / Streifenmethode", note: "Upper/lower sums concept. Q3.5 (5 BE) — explain why curved areas need approximation.", pri: "medium" },
-        { rank: 5, name: "Volume via cross-section (Flächeninhalt × Tiefe)", note: "Q3.3 (3 BE) — multiply area by wood thickness. Simple but marks are easy to collect.", pri: "medium" },
-        { rank: 6, name: "Definite integral as reconstructed quantity", note: "Integral as 'accumulated change'. Part of Teil III conceptual questions.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 4, title: "Applied / contextual modelling", weight: 20, color: "bar-amber",
-      priority: "medium", be: "~20 BE",
-      justification: "Sachzusammenhang (real-world context) questions carry ~20 BE in Teil II. Requires interpreting mathematical results in words — unique skill.",
-      subtopics: [
-        { rank: 1, name: "Interpret extrema / inflection points in context", note: "e.g. 'maximum productivity reached at 2.89h'. Q2.2.2, Q2.2.3 in Variant A.", pri: "high" },
-        { rank: 2, name: "Interpret integrals / areas in context", note: "e.g. 'time span where productivity ≥ 80%' — Q2.2.4 Variant A (5 BE).", pri: "high" },
-        { rank: 3, name: "Tangent as linear model / extrapolation", note: "Tangent from a given point used to predict future values. Q2.2.4 Variant B (5 BE).", pri: "high" },
-        { rank: 4, name: "Domain restriction from context", note: "Why x ∈ [0,10]? Negative time has no meaning. Q2.2.1 (2 BE) — easy marks.", pri: "medium" },
-        { rank: 5, name: "Comparing function values at specific points", note: "p(8) vs p(10) to advise on overtime. Q2.2.5 (4 BE).", pri: "medium" },
-      ]
-    },
-    {
-      rank: 5, title: "Linear systems of equations", weight: 6, color: "bar-teal",
-      priority: "medium", be: "6 BE",
-      justification: "Tested in Teil I Q1.1 (6 BE) via the addition/elimination method. Predictable and self-contained — easy marks if practiced.",
-      subtopics: [
-        { rank: 1, name: "3×3 system — addition/elimination method", note: "Standard algorithm. Q1.1 is always this type. 6 BE for correct full solution.", pri: "high" },
-        { rank: 2, name: "4×4 system via Steckbrief (parameter identification)", note: "Teil II B Q2.1.2 — set up LGS from geometric conditions. 8 BE setup (no solve needed).", pri: "high" },
-      ]
-    },
-  ],
-  teil1: [
-    {
-      rank: 1, title: "Linear systems — LGS 3×3", weight: 30, color: "bar-blue",
-      priority: "high", be: "6 BE",
-      justification: "Always Q1.1. Addition method is explicitly expected. Fixed structure = predictable marks.",
-      subtopics: [
-        { rank: 1, name: "Additionsverfahren (elimination)", note: "Step-by-step elimination of variables. Lösungshinweis says 'use addition method'.", pri: "high" },
-      ]
-    },
-    {
-      rank: 2, title: "Tangent proof (no calculator)", weight: 40, color: "bar-blue",
-      priority: "high", be: "5 BE",
-      justification: "Q1.2.1 — rechnerisch nachweisen. Must show slope via f'(x) AND y-intercept check. 5 BE for a 3-step proof.",
-      subtopics: [
-        { rank: 1, name: "Derivative at a point = slope of tangent", note: "Calculate f'(x₀). Match to given m.", pri: "high" },
-        { rank: 2, name: "Point-on-tangent check (substitute x, y into t(x))", note: "Show t(x₀) = f(x₀) — 'wahre Aussage'.", pri: "high" },
-        { rank: 3, name: "Sketch tangent line", note: "Q1.2.2 (2 BE) — draw using y-intercept + slope triangle.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 3, title: "Function graph identification — 3 arguments", weight: 35, color: "bar-teal",
-      priority: "high", be: "7 BE",
-      justification: "Q1.3 — largest single no-calculator question. Must give exactly 3 justifications using global behaviour, symmetry, and zeros.",
-      subtopics: [
-        { rank: 1, name: "Global behaviour (degree + leading coefficient sign)", note: "Odd degree + negative lead → top-left to bottom-right.", pri: "high" },
-        { rank: 2, name: "Symmetry classification", note: "Mixed odd+even exponents → neither symmetric.", pri: "high" },
-        { rank: 3, name: "Zeros and multiplicity (touching vs crossing)", note: "Double zero at origin → touches but doesn't cross.", pri: "high" },
-      ]
-    },
-  ],
-  teil2: [
-    {
-      rank: 1, title: "Nullstellen of polynomial functions", weight: 24, color: "bar-blue",
-      priority: "high", be: "6 BE (Var A) / 6 BE (Var B)",
-      justification: "Always Q2.1.1 in both variants. Ausklammern + Satz Nullprodukt + p-q or substitution. Core algebra skill.",
-      subtopics: [
-        { rank: 1, name: "Factoring out xⁿ (Ausklammern)", note: "Reveals x=0 as n-fold zero immediately.", pri: "high" },
-        { rank: 2, name: "p-q formula / quadratic formula", note: "For remaining quadratic factor.", pri: "high" },
-        { rank: 3, name: "Substitution method (u = x²)", note: "Alternative technique — Q2.1.5 Var A (3 BE) asks to name steps.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 2, title: "Extrema — location, type, coordinates", weight: 20, color: "bar-blue",
-      priority: "high", be: "10 BE (Var A) / 9 BE (Var B)",
-      justification: "Q2.1.3 / Q2.1.4 — highest single subtask mark in Teil II. Must find x via f'=0, confirm type with f'', then compute y.",
-      subtopics: [
-        { rank: 1, name: "Necessary condition: f'(x) = 0", note: "Solve — WTR allowed in 'bestimmen' tasks.", pri: "high" },
-        { rank: 2, name: "Sufficient condition: f''(x) sign check", note: "f''>0 → minimum; f''<0 → maximum.", pri: "high" },
-        { rank: 3, name: "y-coordinate computation", note: "Substitute x back into f(x) for full point.", pri: "high" },
-        { rank: 4, name: "Linearfaktordarstellung of f'(x)", note: "Q2.1.4 Var A (4 BE) — 'angeben' operator, read off from known zeros.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 3, title: "Applied context — interpretation tasks", weight: 32, color: "bar-amber",
-      priority: "high", be: "~20 BE across Var A & B",
-      justification: "Q2.2 series. Sachzusammenhang carries ~40% of Teil II marks. Unique skill: translate math into real-world language.",
-      subtopics: [
-        { rank: 1, name: "Interpret inflection points as fastest change", note: "Var A Q2.2.3 (5 BE) — compare slopes at two Wendepunkte.", pri: "high" },
-        { rank: 2, name: "Explain algebraic steps in context", note: "Var A Q2.2.4 (5 BE) — describe what each step I-IV means for productivity.", pri: "high" },
-        { rank: 3, name: "Tangent as predictive linear model", note: "Var B Q2.2.4 (5 BE) — tangent at t=8 predicts when epidemic ends.", pri: "high" },
-        { rank: 4, name: "Compute and compare function values", note: "Var A Q2.2.5 (4 BE) — p(8) vs p(10) to advise on overtime.", pri: "medium" },
-        { rank: 5, name: "Justify domain restriction", note: "Q2.2.1 (2 BE) — quick but free marks.", pri: "low" },
-      ]
-    },
-    {
-      rank: 4, title: "Inflection points (Wendepunkte)", weight: 14, color: "bar-teal",
-      priority: "medium", be: "7 BE (Var B)",
-      justification: "Central to Variant B — Q2.2.2 (7 BE). Requires f''=0 and f'''≠0 plus direction analysis.",
-      subtopics: [
-        { rank: 1, name: "Necessary condition: f''(x) = 0", note: "WTR allowed for 'bestimmen'.", pri: "high" },
-        { rank: 2, name: "Sufficient condition: f'''(x) ≠ 0", note: "Sign of f''' determines LR vs RL inflection.", pri: "high" },
-        { rank: 3, name: "Graph matching (f, f', f'' identification)", note: "Var B Q2.2.1 (6 BE) — identify graphs A/B/C using special points.", pri: "high" },
-      ]
-    },
-    {
-      rank: 5, title: "Sketch / scale coordinate system", weight: 9, color: "bar-teal",
-      priority: "medium", be: "7+3 BE",
-      justification: "Q2.1.2 Var A (7 BE) and Q2.1.5 Var B (3 BE). Use symmetry and known points. Often undervalued by students.",
-      subtopics: [
-        { rank: 1, name: "Point symmetry → sketch II/III quadrant by reflection", note: "Var A: odd exponents only → point-symmetric. Mirror known points.", pri: "high" },
-        { rank: 2, name: "Scale axes using known zeros and extrema", note: "Use computed points to set sensible tick marks.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 6, title: "LGS 4×4 Steckbrief setup", weight: 8, color: "bar-amber",
-      priority: "medium", be: "8 BE (Var B only)",
-      justification: "Variant B Q2.1.2 — set up 4 equations from 4 geometric conditions. Solving not required. High marks for correct setup.",
-      subtopics: [
-        { rank: 1, name: "Origin condition → d = 0 (no constant term)", note: "f(0)=0 eliminates absolute term.", pri: "high" },
-        { rank: 2, name: "Extreme at x=x₀ → f'(x₀)=0", note: "Differentiate and set to zero.", pri: "high" },
-        { rank: 3, name: "Inflection at x=x₀ → f''(x₀)=0", note: "Second derivative condition.", pri: "high" },
-        { rank: 4, name: "Function value condition → f(x₀)=k", note: "Plug in given point.", pri: "high" },
-      ]
-    },
-  ],
-  teil3: [
-    {
-      rank: 1, title: "Area under a single graph (definite integral)", weight: 30, color: "bar-blue",
-      priority: "high", be: "9 BE",
-      justification: "Q3.2 — largest subtask. Both hand calculation (left part, antiderivative) and WTR (right part) required.",
-      subtopics: [
-        { rank: 1, name: "Antiderivative via power rule (hand computation)", note: "F(x) of linear/polynomial f(x). Left region must be exact.", pri: "high" },
-        { rank: 2, name: "Evaluate definite integral F(b)−F(a)", note: "Substitute limits into F(x).", pri: "high" },
-        { rank: 3, name: "Identify integration limits from context", note: "Left limit from intersection, right from object width.", pri: "high" },
-        { rank: 4, name: "WTR for complex integrals", note: "Right region under g(x) — cubic, use WTR.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 2, title: "Area between two graphs", weight: 30, color: "bar-teal",
-      priority: "high", be: "9 BE",
-      justification: "Q3.4 — equal marks. Subtract ∫h from ∫f over overlapping interval. Limits come from zeros of h.",
-      subtopics: [
-        { rank: 1, name: "Find limits from zeros of inner function", note: "h(x) in Linearfaktordarstellung → read off x₁=6, x₂=34.", pri: "high" },
-        { rank: 2, name: "Compute ∫h(x)dx (WTR)", note: "Area under the door curve.", pri: "high" },
-        { rank: 3, name: "Subtract from previously computed ∫f(x)dx", note: "A = ∫f − ∫h over correct interval.", pri: "high" },
-        { rank: 4, name: "Explain the procedure (Erklären operator)", note: "Must describe steps in words before calculating.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 3, title: "Approximation — Streifenmethode concept", weight: 17, color: "bar-amber",
-      priority: "medium", be: "5 BE",
-      justification: "Q3.5 — conceptual explanation, not calculation. Explain why curved areas need approximation and how upper/lower sums bound the result.",
-      subtopics: [
-        { rank: 1, name: "Why geometric formulas fail for curves", note: "Curved boundary ≠ rectangle/triangle/circle.", pri: "high" },
-        { rank: 2, name: "Rectangle strips — Obersumme and Untersumme", note: "True area lies between upper and lower sum.", pri: "high" },
-        { rank: 3, name: "Increasing strips → better approximation", note: "More strips → narrower gap between sums.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 4, title: "Intersection / show equality at x₀", weight: 13, color: "bar-teal",
-      priority: "medium", be: "4 BE",
-      justification: "Q3.1 — 'zeigen' operator. Substitute x=36 into both f and g, confirm same y. Also gives the height of the object.",
-      subtopics: [
-        { rank: 1, name: "Substitute x into both functions", note: "f(36) = g(36) — verify equal function values.", pri: "high" },
-        { rank: 2, name: "Read off height as shared function value", note: "Height = common y-coordinate.", pri: "medium" },
-      ]
-    },
-    {
-      rank: 5, title: "Volume from cross-section area × depth", weight: 10, color: "bar-amber",
-      priority: "low", be: "3 BE",
-      justification: "Q3.3 — straightforward V = A × d. Easy marks if area from Q3.2 is correct. Unit conversion (mm → cm) is the only trap.",
-      subtopics: [
-        { rank: 1, name: "V = area × thickness (unit conversion mm→cm)", note: "2mm = 0.2cm, 6mm = 0.6cm. Multiply same area for front + back.", pri: "medium" },
-      ]
-    },
-  ]
-};
+        .page-title {
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
 
-function buildCards(panelId, items) {
-  const container = document.getElementById(panelId + '-cards');
-  items.forEach((item, i) => {
-    const card = document.createElement('div');
-    card.className = 'topic-card';
-    const rankClass = item.rank <= 3 ? 'rank-' + item.rank : 'rank-other';
-    const priBadge = `<span class="priority-badge ${item.priority}">${item.priority} priority</span>`;
-    const subRows = item.subtopics.map(s => `
-      <div class="subtopic-row">
-        <span class="sub-rank">${s.rank}.</span>
-        <div class="sub-info">
-          <div class="sub-name">${s.name}</div>
-          <div class="sub-note">${s.note}</div>
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ── MAIN CONTAINER ── */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        /* ── STATS GRID ── */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal));
+            opacity: 0.6;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-light);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ── TABS ── */
+        .section-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 6px;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all 0.18s;
+            text-align: center;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .tab:hover:not(.active) {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #2352a0, #1a3d7a);
+            color: #d0e4ff;
+            box-shadow: 0 2px 8px rgba(77, 142, 240, 0.3);
+        }
+
+        @media (max-width: 500px) {
+            .tab {
+                min-width: 0;
+                font-size: 11px;
+                padding: 7px 10px;
+            }
+        }
+
+        /* ── SECTION PANELS ── */
+        .section-panel {
+            display: none;
+        }
+
+        .section-panel.active {
+            display: block;
+        }
+
+        .section-intro {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-blue);
+            border-radius: var(--radius-md);
+        }
+
+        /* ── TOPIC CARDS ── */
+        .topic-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.25rem;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+        }
+
+        .topic-card:hover {
+            border-color: var(--border-light);
+            background: var(--bg-card-hover);
+            box-shadow: var(--shadow-card);
+        }
+
+        .topic-card.expanded {
+            border-color: var(--accent-blue);
+            box-shadow: var(--shadow-glow-blue), var(--shadow-card);
+        }
+
+        .topic-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rank-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .rank-1 {
+            background: var(--rank1-bg);
+            color: var(--rank1-text);
+            border: 1px solid rgba(240, 176, 52, 0.3);
+        }
+
+        .rank-2 {
+            background: var(--rank2-bg);
+            color: var(--rank2-text);
+            border: 1px solid rgba(160, 164, 200, 0.3);
+        }
+
+        .rank-3 {
+            background: var(--rank3-bg);
+            color: var(--rank3-text);
+            border: 1px solid rgba(232, 128, 96, 0.3);
+        }
+
+        .rank-other {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .topic-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+            min-width: 0;
+            line-height: 1.4;
+        }
+
+        .priority-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            flex-shrink: 0;
+        }
+
+        .high {
+            background: var(--high-bg);
+            color: var(--high-text);
+            border: 1px solid rgba(255, 128, 128, 0.2);
+        }
+
+        .medium {
+            background: var(--medium-bg);
+            color: var(--medium-text);
+            border: 1px solid rgba(240, 176, 64, 0.2);
+        }
+
+        .low {
+            background: var(--low-bg);
+            color: var(--low-text);
+            border: 1px solid rgba(94, 201, 122, 0.2);
+        }
+
+        .be-pill {
+            background: var(--info-bg);
+            color: var(--info-text);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(106, 171, 240, 0.2);
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .chevron {
+            font-size: 11px;
+            color: var(--text-muted);
+            transition: transform 0.22s;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        .chevron.open {
+            transform: rotate(180deg);
+        }
+
+        /* ── WEIGHT BAR ── */
+        .weight-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .weight-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            min-width: 38px;
+            text-align: right;
+        }
+
+        .weight-bar-bg {
+            flex: 1;
+            height: 4px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .weight-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .bar-blue {
+            background: linear-gradient(90deg, #2d6dd6, #6aabf0);
+        }
+
+        .bar-teal {
+            background: linear-gradient(90deg, #1a9e7a, #40d4a8);
+        }
+
+        .bar-amber {
+            background: linear-gradient(90deg, #c07020, #f0b840);
+        }
+
+        .topic-justification {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        /* ── SUBTOPICS ── */
+        .subtopics {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: none;
+        }
+
+        .subtopics.open {
+            display: block;
+        }
+
+        .subtopic-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .subtopic-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .sub-rank {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            min-width: 20px;
+            padding-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .sub-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sub-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .sub-note {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            line-height: 1.5;
+        }
+
+        .sub-pri {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="page-header">
+        <div class="page-header-inner">
+            <div class="header-label">📐 Abitur Prep</div>
+            <h1 class="page-title">Hessen Mathematik<br>Exam Priority Dashboard</h1>
+            <p class="page-subtitle">Topic rankings · mark allocations · subtopic breakdowns</p>
         </div>
-        <span class="sub-pri priority-badge ${s.pri}">${s.pri}</span>
-      </div>`).join('');
+    </header>
 
-    card.innerHTML = `
-      <div class="topic-header">
-        <div class="rank-badge ${rankClass}">${item.rank}</div>
-        <div class="topic-title">${item.title}</div>
-        <span class="be-pill">${item.be}</span>
-        ${priBadge}
-        <span class="chevron" id="chev-${panelId}-${i}">▼</span>
-      </div>
-      <div class="weight-bar-wrap">
-        <span class="weight-label">${item.weight}%</span>
-        <div class="weight-bar-bg"><div class="weight-bar ${item.color}" style="width:${item.weight}%"></div></div>
-      </div>
-      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;">${item.justification}</div>
-      <div class="subtopics" id="sub-${panelId}-${i}">${subRows}</div>
-    `;
-    card.addEventListener('click', () => {
-      const sub = document.getElementById('sub-' + panelId + '-' + i);
-      const chev = document.getElementById('chev-' + panelId + '-' + i);
-      const isOpen = sub.classList.contains('open');
-      sub.classList.toggle('open', !isOpen);
-      chev.classList.toggle('open', !isOpen);
-      card.classList.toggle('expanded', !isOpen);
-    });
-    container.appendChild(card);
-  });
-}
+    <div class="container">
 
-buildCards('overview', data.overview);
-buildCards('teil1', data.teil1);
-buildCards('teil2', data.teil2);
-buildCards('teil3', data.teil3);
+        <div class="summary-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Marks</div>
+                <div class="stat-value">100</div>
+                <div class="stat-sub">across all 3 parts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Teil I · No Calc</div>
+                <div class="stat-value">20</div>
+                <div class="stat-sub">BE · 3 questions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Teil II · Calc</div>
+                <div class="stat-value">50</div>
+                <div class="stat-sub">BE · Analysis</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Teil III · Integral</div>
+                <div class="stat-value">30</div>
+                <div class="stat-sub">BE · Focus topic</div>
+            </div>
+        </div>
 
-function showPanel(id, tabEl) {
-  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('panel-' + id).classList.add('active');
-  tabEl.classList.add('active');
-}
-</script>
+        <div class="section-tabs">
+            <div class="tab active" onclick="showPanel('overview', this)">Overall ranking</div>
+            <div class="tab" onclick="showPanel('teil1', this)">Teil I — no calc</div>
+            <div class="tab" onclick="showPanel('teil2', this)">Teil II — calc</div>
+            <div class="tab" onclick="showPanel('teil3', this)">Teil III — integrals</div>
+        </div>
+
+        <div class="section-panel active" id="panel-overview">
+            <div class="section-intro">Ranked by total BE marks available, frequency of subtopics tested, and conceptual
+                depth. Click any card to see subtopic breakdown.</div>
+            <div id="overview-cards"></div>
+        </div>
+
+        <div class="section-panel" id="panel-teil1">
+            <div class="section-intro">No calculator allowed. Tests algebraic manipulation, tangent proofs, and function
+                identification. Worth 20 BE total.</div>
+            <div id="teil1-cards"></div>
+        </div>
+
+        <div class="section-panel" id="panel-teil2">
+            <div class="section-intro">Calculator permitted (WTR). Heaviest section at 50 BE. Two variants (A &amp; B) —
+                both test the same macro-topics but with different applied contexts.</div>
+            <div id="teil2-cards"></div>
+        </div>
+
+        <div class="section-panel" id="panel-teil3">
+            <div class="section-intro">Schwerpunktbezogenes Themenfeld. Fixed topic: Integralrechnung. Worth 30 BE —
+                always applied in a real-world modelling context.</div>
+            <div id="teil3-cards"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const data = {
+            overview: [
+                {
+                    rank: 1, title: "Differential calculus — curve analysis", weight: 35, color: "bar-blue",
+                    priority: "high", be: "~35 BE",
+                    justification: "Largest single topic block. Tested across ALL three parts. Derivatives, extrema, inflection points, tangents appear in every section.",
+                    subtopics: [
+                        { rank: 1, name: "Extrema (max/min) — necessary & sufficient conditions", note: "f'(x)=0 + f''(x) sign test. Tested in Teil I (tangent) and Teil II (both variants). Most marks.", pri: "high" },
+                        { rank: 2, name: "Inflection points & Wendestellen", note: "f''(x)=0 + f'''(x)≠0. Central to Teil II Variant B (bird-flu model). 7 BE alone.", pri: "high" },
+                        { rank: 3, name: "Tangent equations", note: "Proof by slope + point check. Appears in Teil I Q1.2.1 (5 BE) and Teil II B Q2.2.4.", pri: "high" },
+                        { rank: 4, name: "Derivative rules (power, factor, sum)", note: "Prerequisite for all other subtopics. Tested implicitly throughout.", pri: "high" },
+                        { rank: 5, name: "Graphical differentiation / sketch of f'", note: "Matching f and f' graphs. Tested in Teil II Variant B Q2.2.1.", pri: "medium" },
+                        { rank: 6, name: "Saddle points (Sattelpunkte)", note: "Listed in syllabus; f''(x)=0 with no sign change. Lower frequency but possible.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 2, title: "Rational functions — properties & zeros", weight: 25, color: "bar-teal",
+                    priority: "high", be: "~25 BE",
+                    justification: "Ganzrationale Funktionen underpin Teil I Q1.3 (7 BE) and the entire Teil II analysis. Nullstellen methods are explicitly tested every year.",
+                    subtopics: [
+                        { rank: 1, name: "Nullstellenberechnung — factoring, substitution, p-q formula", note: "Ausklammern + Satz vom Nullprodukt. Tested Teil I Q1.3, Teil II A Q2.1.1 (6 BE), Teil II B Q2.1.3 (6 BE).", pri: "high" },
+                        { rank: 2, name: "Degree, leading coefficient, global behaviour", note: "Even/odd degree, sign of leading coeff → end behaviour. Used for graph identification (7 BE in Teil I).", pri: "high" },
+                        { rank: 3, name: "Symmetry (axis / point symmetry)", note: "Even exponents only → y-axis symmetry; odd only → origin symmetry. Tested Teil I Q1.3 and Teil II A Q2.1.2.", pri: "high" },
+                        { rank: 4, name: "Multiplicity of zeros (Vielfachheit)", note: "Double/triple zeros determine touching vs crossing. Critical for Teil I matching task.", pri: "medium" },
+                        { rank: 5, name: "Linearfaktordarstellung", note: "Factored form. Required in Teil II A Q2.1.4 (4 BE) — explicit operator 'angeben'.", pri: "medium" },
+                        { rank: 6, name: "Intersection of two functions", note: "Set equal and solve. Lower frequency but listed in syllabus.", pri: "low" },
+                    ]
+                },
+                {
+                    rank: 3, title: "Integral calculus (Schwerpunkt)", weight: 30, color: "bar-blue",
+                    priority: "high", be: "30 BE",
+                    justification: "Entire Teil III dedicated to integrals (30 BE). Always applied to a geometric/real-world model. Cannot be skipped.",
+                    subtopics: [
+                        { rank: 1, name: "Area between graph and x-axis (definite integral)", note: "Core computation. Teil III Q3.2 (9 BE) — both left and right sub-areas.", pri: "high" },
+                        { rank: 2, name: "Area between two graphs", note: "Subtract integrals over shared interval. Q3.4 (9 BE) — door cutout within roof graph.", pri: "high" },
+                        { rank: 3, name: "Antiderivative (Stammfunktion) — power rule", note: "Needed to evaluate definite integrals analytically. Q3.2 requires hand computation.", pri: "high" },
+                        { rank: 4, name: "Approximation / Streifenmethode", note: "Upper/lower sums concept. Q3.5 (5 BE) — explain why curved areas need approximation.", pri: "medium" },
+                        { rank: 5, name: "Volume via cross-section (Flächeninhalt × Tiefe)", note: "Q3.3 (3 BE) — multiply area by wood thickness. Simple but marks are easy to collect.", pri: "medium" },
+                        { rank: 6, name: "Definite integral as reconstructed quantity", note: "Integral as 'accumulated change'. Part of Teil III conceptual questions.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 4, title: "Applied / contextual modelling", weight: 20, color: "bar-amber",
+                    priority: "medium", be: "~20 BE",
+                    justification: "Sachzusammenhang (real-world context) questions carry ~20 BE in Teil II. Requires interpreting mathematical results in words — unique skill.",
+                    subtopics: [
+                        { rank: 1, name: "Interpret extrema / inflection points in context", note: "e.g. 'maximum productivity reached at 2.89h'. Q2.2.2, Q2.2.3 in Variant A.", pri: "high" },
+                        { rank: 2, name: "Interpret integrals / areas in context", note: "e.g. 'time span where productivity ≥ 80%' — Q2.2.4 Variant A (5 BE).", pri: "high" },
+                        { rank: 3, name: "Tangent as linear model / extrapolation", note: "Tangent from a given point used to predict future values. Q2.2.4 Variant B (5 BE).", pri: "high" },
+                        { rank: 4, name: "Domain restriction from context", note: "Why x ∈ [0,10]? Negative time has no meaning. Q2.2.1 (2 BE) — easy marks.", pri: "medium" },
+                        { rank: 5, name: "Comparing function values at specific points", note: "p(8) vs p(10) to advise on overtime. Q2.2.5 (4 BE).", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 5, title: "Linear systems of equations", weight: 6, color: "bar-teal",
+                    priority: "medium", be: "6 BE",
+                    justification: "Tested in Teil I Q1.1 (6 BE) via the addition/elimination method. Predictable and self-contained — easy marks if practiced.",
+                    subtopics: [
+                        { rank: 1, name: "3×3 system — addition/elimination method", note: "Standard algorithm. Q1.1 is always this type. 6 BE for correct full solution.", pri: "high" },
+                        { rank: 2, name: "4×4 system via Steckbrief (parameter identification)", note: "Teil II B Q2.1.2 — set up LGS from geometric conditions. 8 BE setup (no solve needed).", pri: "high" },
+                    ]
+                },
+            ],
+            teil1: [
+                {
+                    rank: 1, title: "Linear systems — LGS 3×3", weight: 30, color: "bar-blue",
+                    priority: "high", be: "6 BE",
+                    justification: "Always Q1.1. Addition method is explicitly expected. Fixed structure = predictable marks.",
+                    subtopics: [
+                        { rank: 1, name: "Additionsverfahren (elimination)", note: "Step-by-step elimination of variables. Lösungshinweis says 'use addition method'.", pri: "high" },
+                    ]
+                },
+                {
+                    rank: 2, title: "Tangent proof (no calculator)", weight: 40, color: "bar-blue",
+                    priority: "high", be: "5 BE",
+                    justification: "Q1.2.1 — rechnerisch nachweisen. Must show slope via f'(x) AND y-intercept check. 5 BE for a 3-step proof.",
+                    subtopics: [
+                        { rank: 1, name: "Derivative at a point = slope of tangent", note: "Calculate f'(x₀). Match to given m.", pri: "high" },
+                        { rank: 2, name: "Point-on-tangent check (substitute x, y into t(x))", note: "Show t(x₀) = f(x₀) — 'wahre Aussage'.", pri: "high" },
+                        { rank: 3, name: "Sketch tangent line", note: "Q1.2.2 (2 BE) — draw using y-intercept + slope triangle.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 3, title: "Function graph identification — 3 arguments", weight: 35, color: "bar-teal",
+                    priority: "high", be: "7 BE",
+                    justification: "Q1.3 — largest single no-calculator question. Must give exactly 3 justifications using global behaviour, symmetry, and zeros.",
+                    subtopics: [
+                        { rank: 1, name: "Global behaviour (degree + leading coefficient sign)", note: "Odd degree + negative lead → top-left to bottom-right.", pri: "high" },
+                        { rank: 2, name: "Symmetry classification", note: "Mixed odd+even exponents → neither symmetric.", pri: "high" },
+                        { rank: 3, name: "Zeros and multiplicity (touching vs crossing)", note: "Double zero at origin → touches but doesn't cross.", pri: "high" },
+                    ]
+                },
+            ],
+            teil2: [
+                {
+                    rank: 1, title: "Nullstellen of polynomial functions", weight: 24, color: "bar-blue",
+                    priority: "high", be: "6 BE (Var A) / 6 BE (Var B)",
+                    justification: "Always Q2.1.1 in both variants. Ausklammern + Satz Nullprodukt + p-q or substitution. Core algebra skill.",
+                    subtopics: [
+                        { rank: 1, name: "Factoring out xⁿ (Ausklammern)", note: "Reveals x=0 as n-fold zero immediately.", pri: "high" },
+                        { rank: 2, name: "p-q formula / quadratic formula", note: "For remaining quadratic factor.", pri: "high" },
+                        { rank: 3, name: "Substitution method (u = x²)", note: "Alternative technique — Q2.1.5 Var A (3 BE) asks to name steps.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 2, title: "Extrema — location, type, coordinates", weight: 20, color: "bar-blue",
+                    priority: "high", be: "10 BE (Var A) / 9 BE (Var B)",
+                    justification: "Q2.1.3 / Q2.1.4 — highest single subtask mark in Teil II. Must find x via f'=0, confirm type with f'', then compute y.",
+                    subtopics: [
+                        { rank: 1, name: "Necessary condition: f'(x) = 0", note: "Solve — WTR allowed in 'bestimmen' tasks.", pri: "high" },
+                        { rank: 2, name: "Sufficient condition: f''(x) sign check", note: "f''>0 → minimum; f''<0 → maximum.", pri: "high" },
+                        { rank: 3, name: "y-coordinate computation", note: "Substitute x back into f(x) for full point.", pri: "high" },
+                        { rank: 4, name: "Linearfaktordarstellung of f'(x)", note: "Q2.1.4 Var A (4 BE) — 'angeben' operator, read off from known zeros.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 3, title: "Applied context — interpretation tasks", weight: 32, color: "bar-amber",
+                    priority: "high", be: "~20 BE across Var A & B",
+                    justification: "Q2.2 series. Sachzusammenhang carries ~40% of Teil II marks. Unique skill: translate math into real-world language.",
+                    subtopics: [
+                        { rank: 1, name: "Interpret inflection points as fastest change", note: "Var A Q2.2.3 (5 BE) — compare slopes at two Wendepunkte.", pri: "high" },
+                        { rank: 2, name: "Explain algebraic steps in context", note: "Var A Q2.2.4 (5 BE) — describe what each step I-IV means for productivity.", pri: "high" },
+                        { rank: 3, name: "Tangent as predictive linear model", note: "Var B Q2.2.4 (5 BE) — tangent at t=8 predicts when epidemic ends.", pri: "high" },
+                        { rank: 4, name: "Compute and compare function values", note: "Var A Q2.2.5 (4 BE) — p(8) vs p(10) to advise on overtime.", pri: "medium" },
+                        { rank: 5, name: "Justify domain restriction", note: "Q2.2.1 (2 BE) — quick but free marks.", pri: "low" },
+                    ]
+                },
+                {
+                    rank: 4, title: "Inflection points (Wendepunkte)", weight: 14, color: "bar-teal",
+                    priority: "medium", be: "7 BE (Var B)",
+                    justification: "Central to Variant B — Q2.2.2 (7 BE). Requires f''=0 and f'''≠0 plus direction analysis.",
+                    subtopics: [
+                        { rank: 1, name: "Necessary condition: f''(x) = 0", note: "WTR allowed for 'bestimmen'.", pri: "high" },
+                        { rank: 2, name: "Sufficient condition: f'''(x) ≠ 0", note: "Sign of f''' determines LR vs RL inflection.", pri: "high" },
+                        { rank: 3, name: "Graph matching (f, f', f'' identification)", note: "Var B Q2.2.1 (6 BE) — identify graphs A/B/C using special points.", pri: "high" },
+                    ]
+                },
+                {
+                    rank: 5, title: "Sketch / scale coordinate system", weight: 9, color: "bar-teal",
+                    priority: "medium", be: "7+3 BE",
+                    justification: "Q2.1.2 Var A (7 BE) and Q2.1.5 Var B (3 BE). Use symmetry and known points. Often undervalued by students.",
+                    subtopics: [
+                        { rank: 1, name: "Point symmetry → sketch II/III quadrant by reflection", note: "Var A: odd exponents only → point-symmetric. Mirror known points.", pri: "high" },
+                        { rank: 2, name: "Scale axes using known zeros and extrema", note: "Use computed points to set sensible tick marks.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 6, title: "LGS 4×4 Steckbrief setup", weight: 8, color: "bar-amber",
+                    priority: "medium", be: "8 BE (Var B only)",
+                    justification: "Variant B Q2.1.2 — set up 4 equations from 4 geometric conditions. Solving not required. High marks for correct setup.",
+                    subtopics: [
+                        { rank: 1, name: "Origin condition → d = 0 (no constant term)", note: "f(0)=0 eliminates absolute term.", pri: "high" },
+                        { rank: 2, name: "Extreme at x=x₀ → f'(x₀)=0", note: "Differentiate and set to zero.", pri: "high" },
+                        { rank: 3, name: "Inflection at x=x₀ → f''(x₀)=0", note: "Second derivative condition.", pri: "high" },
+                        { rank: 4, name: "Function value condition → f(x₀)=k", note: "Plug in given point.", pri: "high" },
+                    ]
+                },
+            ],
+            teil3: [
+                {
+                    rank: 1, title: "Area under a single graph (definite integral)", weight: 30, color: "bar-blue",
+                    priority: "high", be: "9 BE",
+                    justification: "Q3.2 — largest subtask. Both hand calculation (left part, antiderivative) and WTR (right part) required.",
+                    subtopics: [
+                        { rank: 1, name: "Antiderivative via power rule (hand computation)", note: "F(x) of linear/polynomial f(x). Left region must be exact.", pri: "high" },
+                        { rank: 2, name: "Evaluate definite integral F(b)−F(a)", note: "Substitute limits into F(x).", pri: "high" },
+                        { rank: 3, name: "Identify integration limits from context", note: "Left limit from intersection, right from object width.", pri: "high" },
+                        { rank: 4, name: "WTR for complex integrals", note: "Right region under g(x) — cubic, use WTR.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 2, title: "Area between two graphs", weight: 30, color: "bar-teal",
+                    priority: "high", be: "9 BE",
+                    justification: "Q3.4 — equal marks. Subtract ∫h from ∫f over overlapping interval. Limits come from zeros of h.",
+                    subtopics: [
+                        { rank: 1, name: "Find limits from zeros of inner function", note: "h(x) in Linearfaktordarstellung → read off x₁=6, x₂=34.", pri: "high" },
+                        { rank: 2, name: "Compute ∫h(x)dx (WTR)", note: "Area under the door curve.", pri: "high" },
+                        { rank: 3, name: "Subtract from previously computed ∫f(x)dx", note: "A = ∫f − ∫h over correct interval.", pri: "high" },
+                        { rank: 4, name: "Explain the procedure (Erklären operator)", note: "Must describe steps in words before calculating.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 3, title: "Approximation — Streifenmethode concept", weight: 17, color: "bar-amber",
+                    priority: "medium", be: "5 BE",
+                    justification: "Q3.5 — conceptual explanation, not calculation. Explain why curved areas need approximation and how upper/lower sums bound the result.",
+                    subtopics: [
+                        { rank: 1, name: "Why geometric formulas fail for curves", note: "Curved boundary ≠ rectangle/triangle/circle.", pri: "high" },
+                        { rank: 2, name: "Rectangle strips — Obersumme and Untersumme", note: "True area lies between upper and lower sum.", pri: "high" },
+                        { rank: 3, name: "Increasing strips → better approximation", note: "More strips → narrower gap between sums.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 4, title: "Intersection / show equality at x₀", weight: 13, color: "bar-teal",
+                    priority: "medium", be: "4 BE",
+                    justification: "Q3.1 — 'zeigen' operator. Substitute x=36 into both f and g, confirm same y. Also gives the height of the object.",
+                    subtopics: [
+                        { rank: 1, name: "Substitute x into both functions", note: "f(36) = g(36) — verify equal function values.", pri: "high" },
+                        { rank: 2, name: "Read off height as shared function value", note: "Height = common y-coordinate.", pri: "medium" },
+                    ]
+                },
+                {
+                    rank: 5, title: "Volume from cross-section area × depth", weight: 10, color: "bar-amber",
+                    priority: "low", be: "3 BE",
+                    justification: "Q3.3 — straightforward V = A × d. Easy marks if area from Q3.2 is correct. Unit conversion (mm → cm) is the only trap.",
+                    subtopics: [
+                        { rank: 1, name: "V = area × thickness (unit conversion mm→cm)", note: "2mm = 0.2cm, 6mm = 0.6cm. Multiply same area for front + back.", pri: "medium" },
+                    ]
+                },
+            ]
+        };
+
+        function buildCards(panelId, items) {
+            const container = document.getElementById(panelId + '-cards');
+            items.forEach((item, i) => {
+                const card = document.createElement('div');
+                card.className = 'topic-card';
+                const rankClass = item.rank <= 3 ? 'rank-' + item.rank : 'rank-other';
+
+                const subRows = item.subtopics.map(s => `
+          <div class="subtopic-row">
+            <span class="sub-rank">${s.rank}.</span>
+            <div class="sub-info">
+              <div class="sub-name">${s.name}</div>
+              <div class="sub-note">${s.note}</div>
+            </div>
+            <span class="sub-pri priority-badge ${s.pri}">${s.pri}</span>
+          </div>`).join('');
+
+                card.innerHTML = `
+          <div class="topic-header">
+            <div class="rank-badge ${rankClass}">${item.rank}</div>
+            <div class="topic-title">${item.title}</div>
+            <span class="be-pill">${item.be}</span>
+            <span class="priority-badge ${item.priority}">${item.priority}</span>
+            <span class="chevron" id="chev-${panelId}-${i}">▼</span>
+          </div>
+          <div class="weight-bar-wrap">
+            <span class="weight-label">${item.weight}%</span>
+            <div class="weight-bar-bg"><div class="weight-bar ${item.color}" style="width:${item.weight}%"></div></div>
+          </div>
+          <div class="topic-justification">${item.justification}</div>
+          <div class="subtopics" id="sub-${panelId}-${i}">${subRows}</div>
+        `;
+
+                card.addEventListener('click', () => {
+                    const sub = document.getElementById('sub-' + panelId + '-' + i);
+                    const chev = document.getElementById('chev-' + panelId + '-' + i);
+                    const isOpen = sub.classList.contains('open');
+                    sub.classList.toggle('open', !isOpen);
+                    chev.classList.toggle('open', !isOpen);
+                    card.classList.toggle('expanded', !isOpen);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        buildCards('overview', data.overview);
+        buildCards('teil1', data.teil1);
+        buildCards('teil2', data.teil2);
+        buildCards('teil3', data.teil3);
+
+        function showPanel(id, tabEl) {
+            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('panel-' + id).classList.add('active');
+            tabEl.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
